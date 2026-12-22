@@ -68,6 +68,9 @@ usertrap(void)
     syscall();
   } else if ((which_dev = devintr()) != 0) {
     // ok
+  } else if (r_scause() == 13 && r_stval() >= MAPBASE &&
+             r_stval() < SHMVA && fmapfault(p, r_stval()) == 0) {
+    // Disk I/O is safe on this user trap path, unlike a locked copyin.
   } else if ((r_scause() == 15 || r_scause() == 13) &&
              vmfault(p->pagetable, p->sz, r_stval(),
                      (r_scause() == 13) ? 1 : 0) != 0) {

@@ -20,7 +20,9 @@ MiniOS is a sequence of kernel experiments built on [MIT's xv6 for RISC-V](https
 | [K07](docs/phases/K07.md) | First-touch accounting for lazy heap pages | Implemented |
 | [K08](docs/phases/K08.md) | Copy-on-write fork and kernel writes | Implemented |
 | [K09](docs/phases/K09.md) | FIFO, LRU and offline optimal page replacement on the host | Implemented |
-| K10–K12 | Sleeping semaphore, shared pages and read-only mapped files | Planned |
+| [K10](docs/phases/K10.md) | Sleeping semaphore with bounded permits | Implemented |
+| [K11](docs/phases/K11.md) | A shared page inherited across fork | Implemented |
+| [K12](docs/phases/K12.md) | Demand-loaded read-only file region | Implemented |
 | K13–K15 | Filesystem expansion, tracing and an integrated kernel study | Planned |
 
 **CPU scheduling lives here.** In [PulseIPC](https://github.com/harshikbenz/PulseIPC), a worker chooses which queued task to run. In MiniOS the kernel chooses which runnable process gets a CPU. The starting policy is xv6's existing scan of the process table.
@@ -40,6 +42,8 @@ Boot with `make CPUS=1 qemu`. Run `schedtest` to observe starvation, `mlfqtest` 
 ## Follow a page
 
 At the guest prompt use `pagestat` to check free pages, `lazytest` to trace first touches and `cowtest` to check private writes after fork. The final test intentionally faults two disposable children to exercise text protection and memory exhaustion. Look for `cowtest: PASS`.
+
+Run `semtest`, `shmtest` and `maptest` to try blocking, explicit sharing and file-backed faults. The file test deliberately tries a write and a read after unmapping in separate children. Both user faults are expected. For the host-only replacement experiment, run `python3 -B tools/pager/test_pager.py`.
 
 ## Run it
 

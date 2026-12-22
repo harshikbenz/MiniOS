@@ -246,3 +246,17 @@ sys_shmdetach(void)
   sfence_vma();
   return 0;
 }
+
+uint64
+sys_mapfile(void)
+{
+  int fd;
+  argint(0, &fd);
+  return fmap(fd);
+}
+
+uint64
+sys_unmapfile(void)
+{
+  return funmap(myproc());
+}

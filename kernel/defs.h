@@ -56,6 +56,12 @@ int             writei(struct inode*, int, uint64, uint, uint);
 void            itrunc(struct inode*);
 void            ireclaim(int);
 
+// fmap.c
+uint64          fmap(int);
+int             funmap(struct proc *);
+int             fmapfault(struct proc *, uint64);
+int             fmapfork(struct proc *, struct proc *);
+
 // ksem.c
 int             semcreate(int, int);
 int             semdown(void);

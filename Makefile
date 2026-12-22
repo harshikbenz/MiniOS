@@ -10,6 +10,7 @@ OBJS = \
   $K/kalloc.o \
   $K/spinlock.o \
   $K/ksem.o \
+  $K/fmap.o \
   $K/string.o \
   $K/main.o \
   $K/vm.o \
@@ -144,6 +145,7 @@ UPROGS=\
 	$U/_cowtest\
 	$U/_semtest\
 	$U/_shmtest\
+	$U/_maptest\
 	$U/_echo\
 	$U/_forktest\
 	$U/_grep\

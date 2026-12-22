@@ -56,3 +56,5 @@ entry("semsignal");
 entry("semclose");
 entry("shmattach");
 entry("shmdetach");
+entry("mapfile");
+entry("unmapfile");

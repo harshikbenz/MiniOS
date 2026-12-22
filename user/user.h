@@ -52,6 +52,10 @@ void *shmattach(void);
 
 int shmdetach(void);
 
+void *mapfile(int);
+
+int unmapfile(void);
+
 // ulib.c
 int stat(const char *, struct stat *);
 char *strcpy(char *, const char *);

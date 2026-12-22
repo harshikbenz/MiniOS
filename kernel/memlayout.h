@@ -64,4 +64,6 @@
 
 // One explicit shared page, outside the private heap and its COW scan.
 #define SHMVA (TRAPFRAME - PGSIZE)
-#define HEAPLIMIT SHMVA
+#define MAP_PAGES 16
+#define MAPBASE (SHMVA - MAP_PAGES * PGSIZE)
+#define HEAPLIMIT MAPBASE

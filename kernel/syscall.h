@@ -34,3 +34,5 @@
 #define SYS_semclose 33
 #define SYS_shmattach 34
 #define SYS_shmdetach 35
+#define SYS_mapfile 36
+#define SYS_unmapfile 37
