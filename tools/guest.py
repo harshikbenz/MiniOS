@@ -91,6 +91,8 @@ def main():
             guest.command("pstattest", rb"^pstattest: PASS$")
             if args.cpus == 1:
                 guest.command("schedtest", rb"^schedtest: PASS$", 20)
+            if args.cpus == 1:
+                guest.command("mlfqtest", rb"^mlfqtest: PASS$", 35)
             if args.full:
                 guest.command("usertests", rb"^ALL TESTS PASSED$", 720)
         finally:

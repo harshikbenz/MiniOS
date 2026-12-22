@@ -81,6 +81,7 @@ void            printkinit(void);
 // proc.c
 int             cpuid(void);
 void            kexit(int);
+void            schedtick(void);
 int             setpolicy(int, int);
 int             kfork(void);
 int             kgetpstat(uint64, int);

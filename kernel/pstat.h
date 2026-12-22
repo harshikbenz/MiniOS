@@ -4,11 +4,14 @@
 // Shared with user programs. Only SLEEPING through ZOMBIE are returned.
 enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
 
-enum policy { BASELINE, PRIORITY };
+enum policy { BASELINE, PRIORITY, MLFQ };
+#define BOOST_INTERVAL 64
 #define MAX_PRIORITY 31
 
 struct pstat {
   int priority;
+  int level, used, boosts;
+  uint runtime;
   uint64 dispatches;
   int pid;
   enum procstate state;

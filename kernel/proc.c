@@ -124,6 +124,7 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->priority = 0;
+  p->level = p->used = p->boosts = p->runtime = 0;
   p->dispatches = 0;
   p->state = USED;
 
@@ -430,6 +431,46 @@ kwait(uint64 addr)
 
 static int online;
 
+// The timer is the only source of service charges. A voluntary yield or
+// a sleep preserves the partially consumed budget.
+static void
+boost(int reset)
+{
+  for (struct proc *p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if (p->state != UNUSED) {
+      p->level = p->used = 0;
+      p->boosts = reset ? 0 : p->boosts + 1;
+      if (reset)
+        p->runtime = 0;
+    }
+    release(&p->lock);
+  }
+}
+
+void
+schedtick(void)
+{
+  struct cpu *c = mycpu();
+  if (c->policy != MLFQ)
+    return;
+  struct proc *p = c->proc;
+  if (p) {
+    acquire(&p->lock);
+    p->runtime++;
+    if (++p->used == (1 << p->level)) {
+      p->used = 0;
+      if (p->level < 2)
+        p->level++;
+    }
+    release(&p->lock);
+  }
+  if (++c->epoch == BOOST_INTERVAL) {
+    c->epoch = 0;
+    boost(0);
+  }
+}
+
 // The initiating process owns the experiment until reset or exit.
 int
 setpolicy(int mode, int seed)
@@ -439,10 +480,14 @@ setpolicy(int mode, int seed)
   push_off();
   struct cpu *c = mycpu();
   if (__atomic_load_n(&online, __ATOMIC_ACQUIRE) == 1 &&
-      (!c->owner || c->owner == pid) && mode >= BASELINE && mode <= PRIORITY) {
+      (!c->owner || c->owner == pid) && mode >= BASELINE && mode <= MLFQ) {
     c->policy = mode;
     c->owner = mode == BASELINE ? 0 : pid;
     c->cursor = 0;
+    if (mode == MLFQ) {
+      c->epoch = 0;
+      boost(1);
+    }
     result = 0;
   }
   pop_off();
@@ -459,9 +504,10 @@ choose(struct cpu *c)
     int index = (c->cursor + i) % NPROC;
     struct proc *p = &proc[index];
     acquire(&p->lock);
-    if (p->state == RUNNABLE && p->priority > rank) {
+    int score = c->policy == MLFQ ? 2 - p->level : p->priority;
+    if (p->state == RUNNABLE && score > rank) {
       best = index;
-      rank = p->priority;
+      rank = score;
     }
     release(&p->lock);
   }
@@ -758,6 +804,10 @@ kgetpstat(uint64 dst, int capacity)
     // Clear padding and the tail after the terminating NUL.
     memset(&row, 0, sizeof(row));
     row.priority = p->priority;
+    row.level = p->level;
+    row.used = p->used;
+    row.boosts = p->boosts;
+    row.runtime = p->runtime;
     row.pid = p->pid;
     row.state = p->state;
     row.dispatches = p->dispatches;
