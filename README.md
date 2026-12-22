@@ -1,0 +1,55 @@
+# MiniOS
+
+[![RISC-V guest tests](https://github.com/harshikbenz/MiniOS/actions/workflows/test.yml/badge.svg)](https://github.com/harshikbenz/MiniOS/actions/workflows/test.yml)
+
+MiniOS is a sequence of kernel experiments built on [MIT's xv6 for RISC-V](https://github.com/mit-pdos/xv6-riscv). Start by following a boot from the first stack in assembly to the shell. Then look inside the scheduler, page allocator, synchronization primitives and filesystem.
+
+**[First lesson](docs/phases/K00.md)** · **[Build plan](docs/ROADMAP.md)** · **[Baseline](docs/baseline.md)** · **[CI runs](https://github.com/harshikbenz/MiniOS/actions)**
+
+## Project map
+
+| Phases | Experiments | Status |
+| --- | --- | --- |
+| [K00](docs/phases/K00.md) | Boot unchanged xv6, trace getpid and run regression tests | Baseline |
+| K01–K02 | Add a system call and inspect process state | Next |
+| K03–K05 | Priority, multilevel feedback queue and lottery scheduling | Planned |
+| K06–K08 | Page ownership, lazy allocation and copy-on-write fork | Planned |
+| K09 | Compare page replacement algorithms in a host simulator | Planned |
+| K10–K12 | Sleeping semaphore, shared pages and read-only mapped files | Planned |
+| K13–K15 | Filesystem expansion, tracing and an integrated kernel study | Planned |
+
+**CPU scheduling lives here.** In [PulseIPC](https://github.com/harshikbenz/PulseIPC), a worker chooses which queued task to run. In MiniOS the kernel chooses which runnable process gets a CPU. The starting policy is xv6's existing scan of the process table.
+
+## Run it
+
+You can read the serial output in [GitHub Actions](https://github.com/harshikbenz/MiniOS/actions) without installing a cross-compiler. For a local run, use Git, Make, a native C compiler, Perl, Python 3, bc, RISC-V GCC and binutils, and QEMU with the RISC-V system emulator. CI uses Ubuntu 26.04. On that system install the tools with
+
+```sh
+sudo apt-get update
+sudo apt-get install -y git build-essential perl python3 bc gcc-riscv64-linux-gnu qemu-system-riscv
+```
+
+On a Mac with Command Line Tools and Homebrew, the corresponding cross-compiler and emulator can be installed with `brew install riscv64-elf-gcc qemu`. The [Makefile](Makefile) detects several tool prefixes. Check that `qemu-system-riscv64 --version` works before booting.
+
+```sh
+git clone https://github.com/harshikbenz/MiniOS.git
+cd MiniOS
+make -j2 kernel/kernel fs.img
+python3 tools/guest.py
+python3 tools/guest.py --full
+python3 tools/guest.py --cpus 3
+```
+
+The [test driver](tools/guest.py) runs against a temporary disk. For an interactive shell, run `make CPUS=1 qemu` on your host. At the xv6 prompt enter `echo ready`, `ls` or `usertests`. Leave interactive QEMU with Ctrl+A followed by X. The interactive guest uses the working disk image. Running `make clean` removes that image and any files you created inside it.
+
+## Read the changes
+
+The [K00 source snapshot](https://github.com/harshikbenz/MiniOS/tree/76aefb2fda49ba9fc6ad89963af141fffadd5254) uses MIT revision [fa2ddcb](https://github.com/mit-pdos/xv6-riscv/commit/fa2ddcb7ca87a77af579380a6eafd5aff163b44f). MiniOS has its own commit history. The original [license](LICENSE), guest [README](README) and upstream test script remain in the tree. The CI workflow is specific to MiniOS.
+
+```sh
+sh tools/upstream.sh
+git log -5 mit-xv6
+git diff mit-xv6 HEAD -- kernel user Makefile
+```
+
+The helper fetches the pinned upstream history into a local reference branch without switching your checkout. The [roadmap](docs/ROADMAP.md) documents how to test each proposed change. Keep an experiment record with [the phase template](docs/phases/TEMPLATE.md).
