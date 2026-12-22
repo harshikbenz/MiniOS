@@ -216,6 +216,7 @@ void
 proc_freepagetable(pagetable_t pagetable, uint64 sz)
 {
   uvmunmap(pagetable, TRAMPOLINE, 1, 0);
+  uvmunmap(pagetable, SHMVA, 1, 1);
   uvmunmap(pagetable, TRAPFRAME, 1, 0);
   uvmfree(pagetable, sz);
 }
@@ -246,7 +247,7 @@ growproc(int n)
 
   sz = p->sz;
   if (n > 0) {
-    if (sz + n > TRAPFRAME) {
+    if (sz + n > HEAPLIMIT) {
       return -1;
     }
     if ((sz = uvmalloc(p->pagetable, sz, sz + n, PTE_W)) == 0) {
@@ -280,6 +281,17 @@ kfork(void)
     return -1;
   }
   np->sz = p->sz;
+
+  uint64 shared = walkaddr(p->pagetable, SHMVA);
+  if (shared) {
+    if (mappages(np->pagetable, SHMVA, PGSIZE, shared,
+                 PTE_U | PTE_R | PTE_W) < 0) {
+      freeproc(np);
+      release(&np->lock);
+      return -1;
+    }
+    kaddref((void *)shared);
+  }
 
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
@@ -348,6 +360,7 @@ kexit(int status)
   }
   pop_off();
 
+  uvmunmap(p->pagetable, SHMVA, 1, 1);
   semdrop(p, 0);
   // Close all open files.
   for (int fd = 0; fd < NOFILE; fd++) {

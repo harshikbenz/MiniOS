@@ -61,3 +61,7 @@
 //   TRAPFRAME (p->trapframe, used by the trampoline)
 //   TRAMPOLINE (the same page as in the kernel)
 #define TRAPFRAME (TRAMPOLINE - PGSIZE)
+
+// One explicit shared page, outside the private heap and its COW scan.
+#define SHMVA (TRAPFRAME - PGSIZE)
+#define HEAPLIMIT SHMVA

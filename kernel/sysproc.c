@@ -78,7 +78,7 @@ sys_sbrk(void)
     // memory, vmfault() will allocate it.
     if (addr + n < addr)
       return -1;
-    if (addr + n > TRAPFRAME)
+    if (addr + n > HEAPLIMIT)
       return -1;
     myproc()->sz += n;
   }
@@ -216,4 +216,33 @@ uint64
 sys_semclose(void)
 {
   return semdrop(myproc(), 1);
+}
+
+uint64
+sys_shmattach(void)
+{
+  struct proc *p = myproc();
+  if (walkaddr(p->pagetable, SHMVA))
+    return 0;
+  void *page = kalloc();
+  if (!page)
+    return 0;
+  memset(page, 0, PGSIZE);
+  if (mappages(p->pagetable, SHMVA, PGSIZE, (uint64)page,
+               PTE_U | PTE_R | PTE_W) < 0) {
+    kfree(page);
+    return 0;
+  }
+  return SHMVA;
+}
+
+uint64
+sys_shmdetach(void)
+{
+  struct proc *p = myproc();
+  if (!walkaddr(p->pagetable, SHMVA))
+    return -1;
+  uvmunmap(p->pagetable, SHMVA, 1, 1);
+  sfence_vma();
+  return 0;
 }

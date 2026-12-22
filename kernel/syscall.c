@@ -115,6 +115,8 @@ extern uint64 sys_semnew(void);
 extern uint64 sys_semwait(void);
 extern uint64 sys_semsignal(void);
 extern uint64 sys_semclose(void);
+extern uint64 sys_shmattach(void);
+extern uint64 sys_shmdetach(void);
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
 static uint64 (*syscalls[])(void) = {
@@ -152,6 +154,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_semwait] = sys_semwait,
   [SYS_semsignal] = sys_semsignal,
   [SYS_semclose] = sys_semclose,
+  [SYS_shmattach] = sys_shmattach,
+  [SYS_shmdetach] = sys_shmdetach,
   // clang-format on
 };
 

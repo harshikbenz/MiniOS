@@ -66,6 +66,8 @@ kexec(char *path, char **argv)
       goto bad;
     if (ph.vaddr + ph.memsz < ph.vaddr)
       goto bad;
+    if (ph.vaddr + ph.memsz > HEAPLIMIT - (USERSTACK + 1) * PGSIZE)
+      goto bad;
     if (ph.vaddr % PGSIZE != 0)
       goto bad;
     uint64 sz1;

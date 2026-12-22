@@ -32,3 +32,5 @@
 #define SYS_semwait 31
 #define SYS_semsignal 32
 #define SYS_semclose 33
+#define SYS_shmattach 34
+#define SYS_shmdetach 35

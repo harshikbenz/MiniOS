@@ -99,6 +99,7 @@ def main():
             guest.command("lazytest", rb"^lazytest: PASS$", 20)
             guest.command("cowtest", rb"^cowtest: PASS$", 50)
             guest.command("semtest", rb"^semtest: PASS$", 20)
+            guest.command("shmtest", rb"^shmtest: PASS$", 20)
             if args.full:
                 guest.command("usertests", rb"^ALL TESTS PASSED$", 720)
         finally:

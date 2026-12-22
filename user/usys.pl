@@ -54,3 +54,5 @@ entry("semnew");
 entry("semwait");
 entry("semsignal");
 entry("semclose");
+entry("shmattach");
+entry("shmdetach");

@@ -143,6 +143,7 @@ UPROGS=\
 	$U/_lazytest\
 	$U/_cowtest\
 	$U/_semtest\
+	$U/_shmtest\
 	$U/_echo\
 	$U/_forktest\
 	$U/_grep\

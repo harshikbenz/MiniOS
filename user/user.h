@@ -48,6 +48,10 @@ int semsignal(void);
 
 int semclose(void);
 
+void *shmattach(void);
+
+int shmdetach(void);
+
 // ulib.c
 int stat(const char *, struct stat *);
 char *strcpy(char *, const char *);
