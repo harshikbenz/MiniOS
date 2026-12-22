@@ -23,6 +23,16 @@ sys_getpid(void)
 }
 
 uint64
+sys_getdispatches(void)
+{
+  struct proc *p = myproc();
+  acquire(&p->lock);
+  uint64 count = p->dispatches;
+  release(&p->lock);
+  return count;
+}
+
+uint64
 sys_fork(void)
 {
   return kfork();

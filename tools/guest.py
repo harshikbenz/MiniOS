@@ -33,7 +33,8 @@ class Guest:
         with selectors.DefaultSelector() as selector:
             selector.register(self.proc.stdout, selectors.EVENT_READ)
             while True:
-                if b"panic:" in self.buffer or b"TEST FAILED" in self.buffer:
+                if any(marker in self.buffer for marker in
+                       (b"panic:", b"SOME TESTS FAILED", b"FAILED -- lost", b"dispatchtest: FAILED")):
                     raise RuntimeError("kernel panic or guest test failure")
                 match = re.search(pattern, self.buffer, re.MULTILINE)
                 if match:
@@ -82,6 +83,7 @@ def main():
             guest.wait_for(rb"^\$ ", 15)
             guest.command("echo ready", rb"^ready$")
             guest.command("ls", rb"^usertests +[0-9]+ ")
+            guest.command("dispatchtest", rb"^dispatchtest: PASS$")
             if args.full:
                 guest.command("usertests", rb"^ALL TESTS PASSED$", 720)
         finally:

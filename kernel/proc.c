@@ -123,6 +123,7 @@ allocproc(void)
 
 found:
   p->pid = allocpid();
+  p->dispatches = 0;
   p->state = USED;
 
   // Allocate a trapframe page.
@@ -449,6 +450,7 @@ scheduler(void)
         // to release its lock and then reacquire it
         // before jumping back to us.
         p->state = RUNNING;
+        p->dispatches++; // Count selection, including the first run after fork.
         c->proc = p;
         swtch(&c->context, &p->context);
 
