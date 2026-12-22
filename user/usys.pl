@@ -50,3 +50,7 @@ entry("setpriority");
 entry("schedyield");
 entry("settickets");
 entry("memstats");
+entry("semnew");
+entry("semwait");
+entry("semsignal");
+entry("semclose");

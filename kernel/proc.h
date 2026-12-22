@@ -112,5 +112,6 @@ struct proc {
   struct trapframe *trapframe; // data page for trampoline.S
   struct context context;      // swtch() here to run process
   struct file *ofile[NOFILE];  // Open files
+  struct ksem *sem;            // One inherited semaphore per process.
   struct inode *cwd;           // Current directory
 };

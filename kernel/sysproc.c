@@ -190,3 +190,30 @@ sys_memstats(void)
   stats.copies = p->copies;
   return copyout(p->pagetable, p->sz, addr, (char *)&stats, sizeof(stats));
 }
+
+uint64
+sys_semnew(void)
+{
+  int value, limit;
+  argint(0, &value);
+  argint(1, &limit);
+  return semcreate(value, limit);
+}
+
+uint64
+sys_semwait(void)
+{
+  return semdown();
+}
+
+uint64
+sys_semsignal(void)
+{
+  return semup();
+}
+
+uint64
+sys_semclose(void)
+{
+  return semdrop(myproc(), 1);
+}

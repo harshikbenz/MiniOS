@@ -56,6 +56,12 @@ int             writei(struct inode*, int, uint64, uint, uint);
 void            itrunc(struct inode*);
 void            ireclaim(int);
 
+// ksem.c
+int             semcreate(int, int);
+int             semdown(void);
+int             semup(void);
+int             semdrop(struct proc *, int);
+
 // kalloc.c
 struct memstat;
 void            kmemstats(struct memstat *);

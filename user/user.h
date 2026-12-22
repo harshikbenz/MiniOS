@@ -40,6 +40,14 @@ int settickets(int);
 
 int memstats(struct memstat *);
 
+int semnew(int, int);
+
+int semwait(void);
+
+int semsignal(void);
+
+int semclose(void);
+
 // ulib.c
 int stat(const char *, struct stat *);
 char *strcpy(char *, const char *);

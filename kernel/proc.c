@@ -292,6 +292,10 @@ kfork(void)
     if (p->ofile[i])
       np->ofile[i] = filedup(p->ofile[i]);
   np->cwd = idup(p->cwd);
+  if (p->sem) {
+    kaddref(p->sem);
+    np->sem = p->sem;
+  }
 
   safestrcpy(np->name, p->name, sizeof(p->name));
 
@@ -344,6 +348,7 @@ kexit(int status)
   }
   pop_off();
 
+  semdrop(p, 0);
   // Close all open files.
   for (int fd = 0; fd < NOFILE; fd++) {
     if (p->ofile[fd]) {

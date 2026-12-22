@@ -132,6 +132,7 @@ kexec(char *path, char **argv)
   release(&p->lock);
 
   // Commit to the user image.
+  semdrop(p, 0);
   oldpagetable = p->pagetable;
   p->pagetable = pagetable;
   p->sz = sz;

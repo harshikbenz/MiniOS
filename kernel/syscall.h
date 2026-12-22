@@ -28,3 +28,7 @@
 #define SYS_schedyield 27
 #define SYS_settickets 28
 #define SYS_memstats 29
+#define SYS_semnew 30
+#define SYS_semwait 31
+#define SYS_semsignal 32
+#define SYS_semclose 33
