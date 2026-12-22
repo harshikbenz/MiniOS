@@ -19,7 +19,7 @@ MiniOS is a sequence of kernel experiments built on [MIT's xv6 for RISC-V](https
 | [K06](docs/phases/K06.md) | Physical page ownership and allocator accounting | Implemented |
 | [K07](docs/phases/K07.md) | First-touch accounting for lazy heap pages | Implemented |
 | [K08](docs/phases/K08.md) | Copy-on-write fork and kernel writes | Implemented |
-| K09 | Compare page replacement algorithms in a host simulator | Planned |
+| [K09](docs/phases/K09.md) | FIFO, LRU and offline optimal page replacement on the host | Implemented |
 | K10–K12 | Sleeping semaphore, shared pages and read-only mapped files | Planned |
 | K13–K15 | Filesystem expansion, tracing and an integrated kernel study | Planned |
 
