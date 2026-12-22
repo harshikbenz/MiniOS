@@ -123,6 +123,7 @@ allocproc(void)
 
 found:
   p->pid = allocpid();
+  p->copies = 0;
   p->lazy = 0;
   p->priority = 0;
   p->tickets = 1;

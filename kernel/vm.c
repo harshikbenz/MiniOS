@@ -289,40 +289,57 @@ uvmfree(pagetable_t pagetable, uint64 sz)
   freewalk(pagetable);
 }
 
-// Given a parent process's page table, copy
-// its memory into a child's page table.
-// Copies both the page table and the
-// physical memory.
-// returns 0 on success, -1 on failure.
-// frees any allocated pages on failure.
+// Install child references first. Failure leaves all parent permissions
+// intact. No other thread can run in the parent's page table.
 int
 uvmcopy(pagetable_t old, pagetable_t new, uint64 sz)
 {
-  pte_t *pte;
-  uint64 pa, i;
-  uint flags;
-  char *mem;
-
+  uint64 i;
   for (i = 0; i < sz; i += PGSIZE) {
-    if ((pte = walk(old, i, 0)) == 0)
-      continue; // page table entry hasn't been allocated
-    if ((*pte & PTE_V) == 0)
-      continue; // physical page hasn't been allocated
-    pa = PTE2PA(*pte);
-    flags = PTE_FLAGS(*pte);
-    if ((mem = kalloc()) == 0)
-      goto err;
-    memmove(mem, (char *)pa, PGSIZE);
-    if (mappages(new, i, PGSIZE, (uint64)mem, flags) != 0) {
-      kfree(mem);
-      goto err;
+    pte_t *pte = walk(old, i, 0);
+    if (!pte || !(*pte & PTE_V))
+      continue;
+    uint64 pa = PTE2PA(*pte);
+    uint flags = PTE_FLAGS(*pte);
+    if ((flags & (PTE_U | PTE_W)) == (PTE_U | PTE_W))
+      flags = (flags & ~PTE_W) | PTE_COW;
+    if (mappages(new, i, PGSIZE, pa, flags) < 0) {
+      uvmunmap(new, 0, i / PGSIZE, 1);
+      return -1;
     }
+    kaddref((void *)pa);
   }
+  for (i = 0; i < sz; i += PGSIZE) {
+    pte_t *pte = walk(old, i, 0);
+    if (pte && (*pte & (PTE_V | PTE_U | PTE_W)) == (PTE_V | PTE_U | PTE_W))
+      *pte = (*pte & ~PTE_W) | PTE_COW;
+  }
+  sfence_vma();
   return 0;
+}
 
-err:
-  uvmunmap(new, 0, i / PGSIZE, 1);
-  return -1;
+// Return the writable physical page, or zero without modifying a failed
+// mapping. The caller owns a reference throughout the copy.
+static uint64
+cowbreak(pte_t *pte)
+{
+  if (!(*pte & PTE_COW) || !(*pte & PTE_U))
+    return 0;
+  uint64 pa = PTE2PA(*pte);
+  uint flags = (PTE_FLAGS(*pte) | PTE_W) & ~PTE_COW;
+  uint64 dest = pa;
+  if (krefs((void *)pa) > 1) {
+    dest = (uint64)kalloc();
+    if (!dest)
+      return 0;
+    memmove((void *)dest, (void *)pa, PGSIZE);
+    myproc()->copies++;
+  }
+  *pte = PA2PTE(dest) | flags;
+  sfence_vma();
+  if (dest != pa)
+    kfree((void *)pa);
+  return dest;
 }
 
 // mark a PTE invalid for user access.
@@ -360,6 +377,8 @@ copyout(pagetable_t pagetable, uint64 psz, uint64 dstva, char *src, uint64 len)
     }
 
     pte = walk(pagetable, va0, 0);
+    if ((*pte & PTE_COW) && !(pa0 = cowbreak(pte)))
+      return -1;
     // forbid copyout over read-only user text pages.
     if ((*pte & PTE_W) == 0)
       return -1;
@@ -453,7 +472,7 @@ copyinstr(pagetable_t pagetable, uint64 psz, char *dst, uint64 srcva,
 
 // allocate and map user memory if process is referencing a page
 // that was lazily allocated in sys_sbrk().
-// returns 0 if va is invalid or already mapped, or if
+// Resolve store faults on COW pages too. Return 0 on invalid accesses or
 // out of physical memory, and physical address if successful.
 uint64
 vmfault(pagetable_t pagetable, uint64 psz, uint64 va, int read)
@@ -463,9 +482,9 @@ vmfault(pagetable_t pagetable, uint64 psz, uint64 va, int read)
   if (va >= psz)
     return 0;
   va = PGROUNDDOWN(va);
-  if (ismapped(pagetable, va)) {
-    return 0;
-  }
+  pte_t *pte = walk(pagetable, va, 0);
+  if (pte && (*pte & PTE_V))
+    return read ? 0 : cowbreak(pte);
   mem = (uint64)kalloc();
   if (mem == 0)
     return 0;

@@ -105,6 +105,7 @@ struct proc {
 
   // these are private to the process, so p->lock need not be held.
   uint64 kstack;               // Virtual address of kernel stack
+  uint64 copies;               // Physical COW splits by this process.
   uint64 lazy;                 // Private count across user and kernel faults.
   uint64 sz;                   // Size of process memory (bytes)
   pagetable_t pagetable;       // User page table

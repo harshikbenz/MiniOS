@@ -187,5 +187,6 @@ sys_memstats(void)
     return -1;
   kmemstats(&stats);
   stats.lazy = p->lazy;
+  stats.copies = p->copies;
   return copyout(p->pagetable, p->sz, addr, (char *)&stats, sizeof(stats));
 }

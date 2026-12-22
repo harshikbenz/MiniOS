@@ -16,7 +16,9 @@ MiniOS is a sequence of kernel experiments built on [MIT's xv6 for RISC-V](https
 | [K03](docs/phases/K03.md) | Strict priority with rotation among ties | Implemented |
 | [K04](docs/phases/K04.md) | Three feedback levels, timer budgets and periodic boosts | Implemented |
 | [K05](docs/phases/K05.md) | Seeded lottery scheduling | Implemented |
-| K06–K08 | Page ownership, lazy allocation and copy-on-write fork | Planned |
+| [K06](docs/phases/K06.md) | Physical page ownership and allocator accounting | Implemented |
+| [K07](docs/phases/K07.md) | First-touch accounting for lazy heap pages | Implemented |
+| [K08](docs/phases/K08.md) | Copy-on-write fork and kernel writes | Implemented |
 | K09 | Compare page replacement algorithms in a host simulator | Planned |
 | K10–K12 | Sleeping semaphore, shared pages and read-only mapped files | Planned |
 | K13–K15 | Filesystem expansion, tracing and an integrated kernel study | Planned |
@@ -34,6 +36,10 @@ Run `pstat` at the guest prompt to see the PID, state, dispatch count and progra
 ## Compare schedulers
 
 Boot with `make CPUS=1 qemu`. Run `schedtest` to observe starvation, `mlfqtest` to trace budgets and boosts, and `lotterytest` to compare dispatch shares across seeds. Each experiment restores the original xv6 scheduler. Only a single-CPU guest accepts policy changes. The multicore checks use the baseline.
+
+## Follow a page
+
+At the guest prompt use `pagestat` to check free pages, `lazytest` to trace first touches and `cowtest` to check private writes after fork. The final test intentionally faults two disposable children to exercise text protection and memory exhaustion. Look for `cowtest: PASS`.
 
 ## Run it
 
