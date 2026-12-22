@@ -474,6 +474,9 @@ vmfault(pagetable_t pagetable, uint64 psz, uint64 va, int read)
     kfree((void *)mem);
     return 0;
   }
+  struct proc *p = myproc();
+  if (p && p->pagetable == pagetable)
+    p->lazy++;
   return mem;
 }
 

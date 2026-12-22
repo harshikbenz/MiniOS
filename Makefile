@@ -139,6 +139,7 @@ UPROGS=\
 	$U/_mlfqtest\
 	$U/_lotterytest\
 	$U/_pagestat\
+	$U/_lazytest\
 	$U/_echo\
 	$U/_forktest\
 	$U/_grep\

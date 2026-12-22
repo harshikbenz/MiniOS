@@ -96,6 +96,7 @@ def main():
             if args.cpus == 1:
                 guest.command("lotterytest", rb"^lotterytest: PASS$", 40)
             guest.command("pagestat", rb"^pagestat: PASS$", 20)
+            guest.command("lazytest", rb"^lazytest: PASS$", 20)
             if args.full:
                 guest.command("usertests", rb"^ALL TESTS PASSED$", 720)
         finally:

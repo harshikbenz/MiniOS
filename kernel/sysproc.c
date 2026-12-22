@@ -186,5 +186,6 @@ sys_memstats(void)
   if (!addr || addr >= p->sz || sizeof(stats) > p->sz - addr)
     return -1;
   kmemstats(&stats);
+  stats.lazy = p->lazy;
   return copyout(p->pagetable, p->sz, addr, (char *)&stats, sizeof(stats));
 }
