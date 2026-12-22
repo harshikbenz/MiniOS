@@ -12,8 +12,9 @@ MiniOS is a sequence of kernel experiments built on [MIT's xv6 for RISC-V](https
 | --- | --- | --- |
 | [K00](docs/phases/K00.md) | Boot unchanged xv6, trace getpid and run regression tests | Baseline |
 | [K01](docs/phases/K01.md) | Count scheduler dispatches with getdispatches() | Implemented |
-| K02 | Inspect process state with a bounded snapshot | Next |
-| K03–K05 | Priority, multilevel feedback queue and lottery scheduling | Planned |
+| [K02](docs/phases/K02.md) | Inspect process state with getpstat() and pstat | Implemented |
+| K03 | Select by priority and rotate among ties | Next |
+| K04–K05 | Multilevel feedback queue and lottery scheduling | Planned |
 | K06–K08 | Page ownership, lazy allocation and copy-on-write fork | Planned |
 | K09 | Compare page replacement algorithms in a host simulator | Planned |
 | K10–K12 | Sleeping semaphore, shared pages and read-only mapped files | Planned |
@@ -24,6 +25,10 @@ MiniOS is a sequence of kernel experiments built on [MIT's xv6 for RISC-V](https
 ## First kernel extension
 
 Run `dispatchtest` inside the guest. The parent checks its dispatch count before and after sleeping, then starts and reaps three children. Each child has an independent counter. The [K01 walkthrough](docs/phases/K01.md) follows the value from the scheduler to a user program. The scheduler policy remains unchanged. [Verification on one and three virtual CPUs](https://github.com/harshikbenz/MiniOS/actions/runs/51071826767) passed, including the full single-CPU xv6 regression suite.
+
+## Inspect processes
+
+Run `pstat` at the guest prompt to see the PID, state, dispatch count and program name of each visible process. Try to explain why the shell is sleeping while `pstat` runs. Each row is sampled under its own process lock, so the table can span several instants. Run `pstattest` to check buffer limits, invalid addresses and what happens as a child exits. The [K02 walkthrough](docs/phases/K02.md) follows one row from the process table to the terminal.
 
 ## Run it
 

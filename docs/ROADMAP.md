@@ -38,11 +38,13 @@ A user program cannot directly inspect kernel state. A system call provides a co
 
 ### K02 — Inspect process state
 
+[Lesson and results](phases/K02.md) · [Process viewer](../user/pstat.c) · [Guest tests](../user/pstattest.c)
+
 The scheduler keeps state on each process. Reading that state consistently requires the same care as changing it.
 
 **Build**  Add a bounded snapshot call and a small ps-like tool. Copy selected fields while holding one process lock, then release it before copying to user memory. Document that rows may reflect different instants.
 
-**Likely files**  `kernel/proc.h` · `kernel/proc.c` · `user/pstat.c`
+**Key files**  `kernel/pstat.h` · `kernel/proc.c` · `kernel/exec.c` · `user/pstat.c`
 
 **Pass when**  Test a short buffer, an invalid user address and a child that exits during scanning. Reject bad input without a kernel panic or leaking kernel data.
 
