@@ -26,6 +26,8 @@ How does a C function in a program ask the kernel for information?
 
 ### K01 — Add one system call
 
+[Lesson and test](phases/K01.md) · [Guest program](../user/dispatchtest.c)
+
 A user program cannot directly inspect kernel state. A system call provides a controlled entry point.
 
 **Build**  Follow getpid from user declarations through the generated stub, trap and dispatch table. Add getdispatches() to return a count of how many times the caller was selected to run. Initialize and update it under the process lock.

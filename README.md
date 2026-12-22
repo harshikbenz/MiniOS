@@ -11,7 +11,8 @@ MiniOS is a sequence of kernel experiments built on [MIT's xv6 for RISC-V](https
 | Phases | Experiments | Status |
 | --- | --- | --- |
 | [K00](docs/phases/K00.md) | Boot unchanged xv6, trace getpid and run regression tests | Baseline |
-| K01–K02 | Add a system call and inspect process state | Next |
+| [K01](docs/phases/K01.md) | Count scheduler dispatches with getdispatches() | Implemented |
+| K02 | Inspect process state with a bounded snapshot | Next |
 | K03–K05 | Priority, multilevel feedback queue and lottery scheduling | Planned |
 | K06–K08 | Page ownership, lazy allocation and copy-on-write fork | Planned |
 | K09 | Compare page replacement algorithms in a host simulator | Planned |
@@ -19,6 +20,10 @@ MiniOS is a sequence of kernel experiments built on [MIT's xv6 for RISC-V](https
 | K13–K15 | Filesystem expansion, tracing and an integrated kernel study | Planned |
 
 **CPU scheduling lives here.** In [PulseIPC](https://github.com/harshikbenz/PulseIPC), a worker chooses which queued task to run. In MiniOS the kernel chooses which runnable process gets a CPU. The starting policy is xv6's existing scan of the process table.
+
+## First kernel extension
+
+Run `dispatchtest` inside the guest. The parent checks its dispatch count before and after sleeping, then starts and reaps three children. Each child has an independent counter. The [K01 walkthrough](docs/phases/K01.md) follows the value from the scheduler to a user program. The scheduler policy remains unchanged. [Verification on one and three virtual CPUs](https://github.com/harshikbenz/MiniOS/actions/runs/51071826767) passed, including the full single-CPU xv6 regression suite.
 
 ## Run it
 
