@@ -160,3 +160,17 @@ sys_schedyield(void)
   yield();
   return 0;
 }
+
+uint64
+sys_settickets(void)
+{
+  int count;
+  argint(0, &count);
+  if (count < 1 || count > MAX_TICKETS)
+    return -1;
+  struct proc *p = myproc();
+  acquire(&p->lock);
+  p->tickets = count;
+  release(&p->lock);
+  return 0;
+}

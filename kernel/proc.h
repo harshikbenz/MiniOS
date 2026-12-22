@@ -28,6 +28,7 @@ struct cpu {
   int owner;
   int cursor;
   int epoch;
+  uint seed;
   int noff;               // Depth of push_off() nesting.
   int intena;             // Were interrupts enabled before push_off()?
 };
@@ -93,6 +94,7 @@ struct proc {
   int xstate;           // Exit status to be returned to parent's wait
   int pid;              // Process ID
   int priority;
+  int tickets;
   int level, used, boosts;
   uint runtime;
   uint64 dispatches;    // Times selected by scheduler(), protected by p->lock

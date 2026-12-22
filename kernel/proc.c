@@ -124,6 +124,7 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->priority = 0;
+  p->tickets = 1;
   p->level = p->used = p->boosts = p->runtime = 0;
   p->dispatches = 0;
   p->state = USED;
@@ -480,7 +481,9 @@ setpolicy(int mode, int seed)
   push_off();
   struct cpu *c = mycpu();
   if (__atomic_load_n(&online, __ATOMIC_ACQUIRE) == 1 &&
-      (!c->owner || c->owner == pid) && mode >= BASELINE && mode <= MLFQ) {
+      (!c->owner || c->owner == pid) && mode >= BASELINE && mode <= LOTTERY &&
+      (mode != LOTTERY || seed > 0)) {
+    c->seed = seed;
     c->policy = mode;
     c->owner = mode == BASELINE ? 0 : pid;
     c->cursor = 0;
@@ -494,11 +497,50 @@ setpolicy(int mode, int seed)
   return result;
 }
 
+// Teaching PRNG. A nonzero xorshift32 state cycles through 1..UINT_MAX.
+// Reject the incomplete final group before reducing to [0, total).
+static uint
+draw(struct cpu *c, uint total)
+{
+  uint x = c->seed;
+  do {
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+  } while (x > (~0U / total) * total);
+  c->seed = x;
+  return (x - 1) % total;
+}
+
+static struct proc *
+lottery(struct cpu *c)
+{
+  _Static_assert(NPROC <= ~0U / MAX_TICKETS, "ticket sum overflow");
+  uint ends[NPROC], total = 0;
+  for (int i = 0; i < NPROC; i++) {
+    struct proc *p = &proc[i];
+    acquire(&p->lock);
+    if (p->state == RUNNABLE)
+      total += p->tickets;
+    ends[i] = total;
+    release(&p->lock);
+  }
+  if (total == 0)
+    return 0;
+  uint ticket = draw(c, total);
+  for (int i = 0; i < NPROC; i++)
+    if (ticket < ends[i])
+      return &proc[i];
+  panic("lottery");
+}
+
 // With only one CPU and interrupts off, no other process can change
 // eligibility between the scan and the final locked check.
 static struct proc *
 choose(struct cpu *c)
 {
+  if (c->policy == LOTTERY)
+    return lottery(c);
   int best = -1, rank = -1;
   for (int i = 0; i < NPROC; i++) {
     int index = (c->cursor + i) % NPROC;
@@ -804,6 +846,7 @@ kgetpstat(uint64 dst, int capacity)
     // Clear padding and the tail after the terminating NUL.
     memset(&row, 0, sizeof(row));
     row.priority = p->priority;
+    row.tickets = p->tickets;
     row.level = p->level;
     row.used = p->used;
     row.boosts = p->boosts;

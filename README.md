@@ -13,8 +13,9 @@ MiniOS is a sequence of kernel experiments built on [MIT's xv6 for RISC-V](https
 | [K00](docs/phases/K00.md) | Boot unchanged xv6, trace getpid and run regression tests | Baseline |
 | [K01](docs/phases/K01.md) | Count scheduler dispatches with getdispatches() | Implemented |
 | [K02](docs/phases/K02.md) | Inspect process state with getpstat() and pstat | Implemented |
-| K03 | Select by priority and rotate among ties | Next |
-| K04–K05 | Multilevel feedback queue and lottery scheduling | Planned |
+| [K03](docs/phases/K03.md) | Strict priority with rotation among ties | Implemented |
+| [K04](docs/phases/K04.md) | Three feedback levels, timer budgets and periodic boosts | Implemented |
+| [K05](docs/phases/K05.md) | Seeded lottery scheduling | Implemented |
 | K06–K08 | Page ownership, lazy allocation and copy-on-write fork | Planned |
 | K09 | Compare page replacement algorithms in a host simulator | Planned |
 | K10–K12 | Sleeping semaphore, shared pages and read-only mapped files | Planned |
@@ -29,6 +30,10 @@ Run `dispatchtest` inside the guest. The parent checks its dispatch count before
 ## Inspect processes
 
 Run `pstat` at the guest prompt to see the PID, state, dispatch count and program name of each visible process. Try to explain why the shell is sleeping while `pstat` runs. Each row is sampled under its own process lock, so the table can span several instants. Run `pstattest` to check buffer limits, invalid addresses and what happens as a child exits. The [K02 walkthrough](docs/phases/K02.md) follows one row from the process table to the terminal.
+
+## Compare schedulers
+
+Boot with `make CPUS=1 qemu`. Run `schedtest` to observe starvation, `mlfqtest` to trace budgets and boosts, and `lotterytest` to compare dispatch shares across seeds. Each experiment restores the original xv6 scheduler. Only a single-CPU guest accepts policy changes. The multicore checks use the baseline.
 
 ## Run it
 

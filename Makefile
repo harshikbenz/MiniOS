@@ -137,6 +137,7 @@ UPROGS=\
 	$U/_pstattest\
 	$U/_schedtest\
 	$U/_mlfqtest\
+	$U/_lotterytest\
 	$U/_echo\
 	$U/_forktest\
 	$U/_grep\

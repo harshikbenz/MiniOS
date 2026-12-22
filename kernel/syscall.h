@@ -26,3 +26,4 @@
 #define SYS_schedpolicy 25
 #define SYS_setpriority 26
 #define SYS_schedyield 27
+#define SYS_settickets 28
