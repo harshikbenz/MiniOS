@@ -27,3 +27,4 @@
 #define SYS_setpriority 26
 #define SYS_schedyield 27
 #define SYS_settickets 28
+#define SYS_memstats 29

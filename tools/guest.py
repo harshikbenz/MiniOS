@@ -37,7 +37,7 @@ class Guest:
                        (b"panic:", b"SOME TESTS FAILED", b"FAILED -- lost", b"dispatchtest: FAILED",
                         b"pstattest: FAILED", b"pstat: snapshot failed")):
                     raise RuntimeError("kernel panic or guest test failure")
-                if re.search(rb"^\w+test: FAILED", self.buffer, re.MULTILINE):
+                if re.search(rb"^\w+: FAILED", self.buffer, re.MULTILINE):
                     raise RuntimeError("guest experiment failed")
                 match = re.search(pattern, self.buffer, re.MULTILINE)
                 if match:
@@ -95,6 +95,7 @@ def main():
                 guest.command("mlfqtest", rb"^mlfqtest: PASS$", 35)
             if args.cpus == 1:
                 guest.command("lotterytest", rb"^lotterytest: PASS$", 40)
+            guest.command("pagestat", rb"^pagestat: PASS$", 20)
             if args.full:
                 guest.command("usertests", rb"^ALL TESTS PASSED$", 720)
         finally:

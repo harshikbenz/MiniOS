@@ -49,3 +49,4 @@ entry("schedpolicy");
 entry("setpriority");
 entry("schedyield");
 entry("settickets");
+entry("memstats");

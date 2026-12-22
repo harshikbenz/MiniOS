@@ -2,6 +2,7 @@
 
 struct stat;
 struct pstat;
+struct memstat;
 
 // system calls
 int fork(void);
@@ -36,6 +37,8 @@ int setpriority(int);
 int schedyield(void);
 
 int settickets(int);
+
+int memstats(struct memstat *);
 
 // ulib.c
 int stat(const char *, struct stat *);

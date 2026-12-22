@@ -6,6 +6,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "vm.h"
+#include "memstat.h"
 
 uint64
 sys_exit(void)
@@ -173,4 +174,17 @@ sys_settickets(void)
   p->tickets = count;
   release(&p->lock);
   return 0;
+}
+
+uint64
+sys_memstats(void)
+{
+  struct proc *p = myproc();
+  uint64 addr;
+  argaddr(0, &addr);
+  struct memstat stats;
+  if (!addr || addr >= p->sz || sizeof(stats) > p->sz - addr)
+    return -1;
+  kmemstats(&stats);
+  return copyout(p->pagetable, p->sz, addr, (char *)&stats, sizeof(stats));
 }
