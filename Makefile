@@ -146,6 +146,7 @@ UPROGS=\
 	$U/_semtest\
 	$U/_shmtest\
 	$U/_maptest\
+	$U/_bigtest\
 	$U/_echo\
 	$U/_forktest\
 	$U/_grep\
@@ -167,7 +168,12 @@ UPROGS=\
 	$U/_sync\
 
 fs.img: mkfs/mkfs README $(UPROGS)
-	mkfs/mkfs fs.img README $(UPROGS)
+	@set -e; tmp=$$(mktemp -d .image.XXXXXX); \
+	  trap 'rm -rf "$$tmp"' EXIT; \
+	  mkdir "$$tmp/user"; cp README "$$tmp/"; \
+	  for prog in $(UPROGS); do $(OBJCOPY) -S "$$prog" "$$tmp/$$prog"; done; \
+	  (cd "$$tmp" && ../mkfs/mkfs new.img README $(UPROGS)); \
+	  mv "$$tmp/new.img" fs.img
 
 -include kernel/*.d user/*.d
 

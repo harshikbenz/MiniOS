@@ -582,6 +582,9 @@ writetest(char *s)
 void
 writebig(char *s)
 {
+  // The full address space exceeds the teaching disk. Cross into the
+  // second child of the double-indirect root on this 2000-block image.
+  enum { testblocks = NDIRECT + 2 * NINDIRECT + 1 };
   int i, fd, n;
 
   fd = open("big", O_CREATE | O_RDWR);
@@ -590,7 +593,7 @@ writebig(char *s)
     exit(1);
   }
 
-  for (i = 0; i < MAXFILE; i++) {
+  for (i = 0; i < testblocks; i++) {
     ((int *)buf)[0] = i;
     if (write(fd, buf, BSIZE) != BSIZE) {
       printf("%s: error: write big file failed i=%d\n", s, i);
@@ -610,7 +613,7 @@ writebig(char *s)
   for (;;) {
     i = read(fd, buf, BSIZE);
     if (i == 0) {
-      if (n != MAXFILE) {
+      if (n != testblocks) {
         printf("%s: read only %d blocks from big", s, n);
         exit(1);
       }

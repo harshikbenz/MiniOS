@@ -85,7 +85,7 @@ main(int argc, char *argv[])
     exit(1);
   }
 
-  assert((BSIZE % sizeof(struct dinode)) == 0);
+  assert(sizeof(struct dinode) == 64);
   assert((BSIZE % sizeof(struct dirent)) == 0);
 
   fsfd = open(argv[1], O_RDWR | O_CREAT | O_TRUNC, 0666);
@@ -277,15 +277,23 @@ iappend(uint inum, void *xp, int n)
       }
       x = xint(din.addrs[fbn]);
     } else {
-      if (xint(din.addrs[NDIRECT]) == 0) {
-        din.addrs[NDIRECT] = xint(freeblock++);
+      uint index = fbn - NDIRECT;
+      int dbl = index >= NINDIRECT;
+      uint *root = &din.addrs[NDIRECT + dbl];
+      if (!*root)
+        *root = xint(freeblock++);
+      x = xint(*root);
+      if (dbl)
+        index -= NINDIRECT;
+      for (int level = dbl; level >= 0; level--) {
+        uint slot = level ? index / NINDIRECT : index % NINDIRECT;
+        rsect(x, (char *)indirect);
+        if (!indirect[slot]) {
+          indirect[slot] = xint(freeblock++);
+          wsect(x, (char *)indirect);
+        }
+        x = xint(indirect[slot]);
       }
-      rsect(xint(din.addrs[NDIRECT]), (char *)indirect);
-      if (indirect[fbn - NDIRECT] == 0) {
-        indirect[fbn - NDIRECT] = xint(freeblock++);
-        wsect(xint(din.addrs[NDIRECT]), (char *)indirect);
-      }
-      x = xint(indirect[fbn - NDIRECT]);
     }
     n1 = min(n, (fbn + 1) * BSIZE - off);
     rsect(x, buf);
