@@ -135,6 +135,7 @@ UPROGS=\
 	$U/_dispatchtest\
 	$U/_pstat\
 	$U/_pstattest\
+	$U/_schedtest\
 	$U/_echo\
 	$U/_forktest\
 	$U/_grep\

@@ -29,6 +29,12 @@ int pause(int);
 int uptime(void);
 int sync(void);
 
+int schedpolicy(int, int);
+
+int setpriority(int);
+
+int schedyield(void);
+
 // ulib.c
 int stat(const char *, struct stat *);
 char *strcpy(char *, const char *);

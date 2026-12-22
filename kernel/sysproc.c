@@ -130,3 +130,33 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64
+sys_schedpolicy(void)
+{
+  int mode, seed;
+  argint(0, &mode);
+  argint(1, &seed);
+  return setpolicy(mode, seed);
+}
+
+uint64
+sys_setpriority(void)
+{
+  int priority;
+  argint(0, &priority);
+  if (priority < 0 || priority > MAX_PRIORITY)
+    return -1;
+  struct proc *p = myproc();
+  acquire(&p->lock);
+  p->priority = priority;
+  release(&p->lock);
+  return 0;
+}
+
+uint64
+sys_schedyield(void)
+{
+  yield();
+  return 0;
+}

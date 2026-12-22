@@ -45,3 +45,6 @@ entry("sbrk");
 entry("pause");
 entry("uptime");
 entry("sync");
+entry("schedpolicy");
+entry("setpriority");
+entry("schedyield");

@@ -123,6 +123,7 @@ allocproc(void)
 
 found:
   p->pid = allocpid();
+  p->priority = 0;
   p->dispatches = 0;
   p->state = USED;
 
@@ -331,6 +332,14 @@ kexit(int status)
   if (p == initproc)
     panic("init exiting");
 
+  // Restore the default even if the experiment owner failed.
+  push_off();
+  if (mycpu()->owner == p->pid) {
+    mycpu()->policy = BASELINE;
+    mycpu()->owner = 0;
+  }
+  pop_off();
+
   // Close all open files.
   for (int fd = 0; fd < NOFILE; fd++) {
     if (p->ofile[fd]) {
@@ -419,6 +428,49 @@ kwait(uint64 addr)
   }
 }
 
+static int online;
+
+// The initiating process owns the experiment until reset or exit.
+int
+setpolicy(int mode, int seed)
+{
+  int pid = myproc()->pid;
+  int result = -1;
+  push_off();
+  struct cpu *c = mycpu();
+  if (__atomic_load_n(&online, __ATOMIC_ACQUIRE) == 1 &&
+      (!c->owner || c->owner == pid) && mode >= BASELINE && mode <= PRIORITY) {
+    c->policy = mode;
+    c->owner = mode == BASELINE ? 0 : pid;
+    c->cursor = 0;
+    result = 0;
+  }
+  pop_off();
+  return result;
+}
+
+// With only one CPU and interrupts off, no other process can change
+// eligibility between the scan and the final locked check.
+static struct proc *
+choose(struct cpu *c)
+{
+  int best = -1, rank = -1;
+  for (int i = 0; i < NPROC; i++) {
+    int index = (c->cursor + i) % NPROC;
+    struct proc *p = &proc[index];
+    acquire(&p->lock);
+    if (p->state == RUNNABLE && p->priority > rank) {
+      best = index;
+      rank = p->priority;
+    }
+    release(&p->lock);
+  }
+  if (best < 0)
+    return 0;
+  c->cursor = (best + 1) % NPROC;
+  return &proc[best];
+}
+
 // Per-CPU process scheduler.
 // Each CPU calls scheduler() after setting itself up.
 // Scheduler never returns.  It loops, doing:
@@ -433,6 +485,7 @@ scheduler(void)
   struct cpu *c = mycpu();
 
   c->proc = 0;
+  __atomic_add_fetch(&online, 1, __ATOMIC_RELEASE);
   for (;;) {
     // The most recent process to run may have had interrupts
     // turned off; enable them to avoid a deadlock if all
@@ -443,7 +496,11 @@ scheduler(void)
     intr_off();
 
     int found = 0;
-    for (p = proc; p < &proc[NPROC]; p++) {
+    if (__atomic_load_n(&online, __ATOMIC_ACQUIRE) > 1)
+      c->policy = BASELINE;
+    int mode = c->policy;
+    p = mode == BASELINE ? proc : choose(c);
+    for (; p && p < &proc[NPROC]; p++) {
       acquire(&p->lock);
       if (p->state == RUNNABLE) {
         // Switch to chosen process.  It is the process's job
@@ -463,6 +520,9 @@ scheduler(void)
         found = 1;
       }
       release(&p->lock);
+      // A policy change during swtch must take effect on the next pick.
+      if (mode != BASELINE || c->policy != mode)
+        break;
     }
     if (found == 0) {
       // nothing to run; stop running on this core until an interrupt.
@@ -697,6 +757,7 @@ kgetpstat(uint64 dst, int capacity)
     }
     // Clear padding and the tail after the terminating NUL.
     memset(&row, 0, sizeof(row));
+    row.priority = p->priority;
     row.pid = p->pid;
     row.state = p->state;
     row.dispatches = p->dispatches;

@@ -23,3 +23,6 @@
 #define SYS_sync   22
 #define SYS_getdispatches 23
 #define SYS_getpstat 24
+#define SYS_schedpolicy 25
+#define SYS_setpriority 26
+#define SYS_schedyield 27

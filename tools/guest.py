@@ -37,6 +37,8 @@ class Guest:
                        (b"panic:", b"SOME TESTS FAILED", b"FAILED -- lost", b"dispatchtest: FAILED",
                         b"pstattest: FAILED", b"pstat: snapshot failed")):
                     raise RuntimeError("kernel panic or guest test failure")
+                if re.search(rb"^\w+test: FAILED", self.buffer, re.MULTILINE):
+                    raise RuntimeError("guest experiment failed")
                 match = re.search(pattern, self.buffer, re.MULTILINE)
                 if match:
                     del self.buffer[:match.end()]
@@ -87,6 +89,8 @@ def main():
             guest.command("dispatchtest", rb"^dispatchtest: PASS$")
             guest.command("pstat", rb"^[0-9]+[ \t]+RUNNING[ \t]+[1-9][0-9]*[ \t]+pstat$")
             guest.command("pstattest", rb"^pstattest: PASS$")
+            if args.cpus == 1:
+                guest.command("schedtest", rb"^schedtest: PASS$", 20)
             if args.full:
                 guest.command("usertests", rb"^ALL TESTS PASSED$", 720)
         finally:

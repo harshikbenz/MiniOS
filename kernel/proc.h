@@ -24,6 +24,9 @@ struct context {
 struct cpu {
   struct proc *proc;      // The process running on this cpu, or null.
   struct context context; // swtch() here to enter scheduler().
+  int policy;             // Single-CPU experiments only.
+  int owner;
+  int cursor;
   int noff;               // Depth of push_off() nesting.
   int intena;             // Were interrupts enabled before push_off()?
 };
@@ -88,6 +91,7 @@ struct proc {
   int killed;           // If non-zero, have been killed
   int xstate;           // Exit status to be returned to parent's wait
   int pid;              // Process ID
+  int priority;
   uint64 dispatches;    // Times selected by scheduler(), protected by p->lock
   char name[16];        // Program name, also read by getpstat
 
