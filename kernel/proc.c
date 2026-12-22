@@ -1,4 +1,5 @@
 #include "types.h"
+#include "trace.h"
 #include "param.h"
 #include "memlayout.h"
 #include "riscv.h"
@@ -369,6 +370,7 @@ kexit(int status)
 
   uvmunmap(p->pagetable, SHMVA, 1, 1);
   funmap(p);
+  traceexit(p->pid);
   semdrop(p, 0);
   // Close all open files.
   for (int fd = 0; fd < NOFILE; fd++) {
@@ -624,6 +626,7 @@ scheduler(void)
         // before jumping back to us.
         p->state = RUNNING;
         p->dispatches++; // Count selection, including the first run after fork.
+        record(DISPATCH, p->pid);
         c->proc = p;
         swtch(&c->context, &p->context);
 

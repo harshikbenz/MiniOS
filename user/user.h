@@ -3,6 +3,7 @@
 struct stat;
 struct pstat;
 struct memstat;
+struct event;
 
 // system calls
 int fork(void);
@@ -55,6 +56,12 @@ int shmdetach(void);
 void *mapfile(int);
 
 int unmapfile(void);
+
+int tracectl(int);
+
+int traceread(struct event *);
+
+uint64 traceclock(void);
 
 // ulib.c
 int stat(const char *, struct stat *);

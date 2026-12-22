@@ -11,6 +11,7 @@ OBJS = \
   $K/spinlock.o \
   $K/ksem.o \
   $K/fmap.o \
+  $K/trace.o \
   $K/string.o \
   $K/main.o \
   $K/vm.o \
@@ -147,6 +148,7 @@ UPROGS=\
 	$U/_shmtest\
 	$U/_maptest\
 	$U/_bigtest\
+	$U/_traceview\
 	$U/_echo\
 	$U/_forktest\
 	$U/_grep\

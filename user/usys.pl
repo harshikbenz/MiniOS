@@ -58,3 +58,6 @@ entry("shmattach");
 entry("shmdetach");
 entry("mapfile");
 entry("unmapfile");
+entry("tracectl");
+entry("traceread");
+entry("traceclock");

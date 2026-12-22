@@ -260,3 +260,25 @@ sys_unmapfile(void)
 {
   return funmap(myproc());
 }
+
+uint64
+sys_tracectl(void)
+{
+  int capacity;
+  argint(0, &capacity);
+  return tracectl(capacity);
+}
+
+uint64
+sys_traceread(void)
+{
+  uint64 dst;
+  argaddr(0, &dst);
+  return traceread(dst);
+}
+
+uint64
+sys_traceclock(void)
+{
+  return r_time();
+}

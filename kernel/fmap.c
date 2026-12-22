@@ -1,4 +1,5 @@
 #include "types.h"
+#include "trace.h"
 #include "riscv.h"
 #include "param.h"
 #include "memlayout.h"
@@ -53,6 +54,7 @@ fmapfault(struct proc *p, uint64 va)
     kfree(page);
     return -1;
   }
+  record(FILE_MAP, p->pid);
   return 0;
 }
 

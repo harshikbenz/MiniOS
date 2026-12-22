@@ -101,6 +101,7 @@ def main():
             guest.command("semtest", rb"^semtest: PASS$", 20)
             guest.command("shmtest", rb"^shmtest: PASS$", 20)
             guest.command("maptest", rb"^maptest: PASS$", 20)
+            guest.command("traceview", rb"^traceview: PASS$", 20)
             if args.full:
                 guest.command("usertests", rb"^ALL TESTS PASSED$", 720)
         finally:

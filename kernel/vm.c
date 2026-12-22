@@ -1,5 +1,6 @@
 #include "param.h"
 #include "types.h"
+#include "trace.h"
 #include "memlayout.h"
 #include "elf.h"
 #include "riscv.h"
@@ -334,6 +335,7 @@ cowbreak(pte_t *pte)
       return 0;
     memmove((void *)dest, (void *)pa, PGSIZE);
     myproc()->copies++;
+    record(COW_COPY, myproc()->pid);
   }
   *pte = PA2PTE(dest) | flags;
   sfence_vma();
@@ -494,8 +496,10 @@ vmfault(pagetable_t pagetable, uint64 psz, uint64 va, int read)
     return 0;
   }
   struct proc *p = myproc();
-  if (p && p->pagetable == pagetable)
+  if (p && p->pagetable == pagetable) {
     p->lazy++;
+    record(LAZY_MAP, p->pid);
+  }
   return mem;
 }
 

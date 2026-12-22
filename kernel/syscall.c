@@ -119,6 +119,9 @@ extern uint64 sys_shmattach(void);
 extern uint64 sys_shmdetach(void);
 extern uint64 sys_mapfile(void);
 extern uint64 sys_unmapfile(void);
+extern uint64 sys_tracectl(void);
+extern uint64 sys_traceread(void);
+extern uint64 sys_traceclock(void);
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
 static uint64 (*syscalls[])(void) = {
@@ -160,6 +163,9 @@ static uint64 (*syscalls[])(void) = {
   [SYS_shmdetach] = sys_shmdetach,
   [SYS_mapfile] = sys_mapfile,
   [SYS_unmapfile] = sys_unmapfile,
+  [SYS_tracectl] = sys_tracectl,
+  [SYS_traceread] = sys_traceread,
+  [SYS_traceclock] = sys_traceclock,
   // clang-format on
 };
 

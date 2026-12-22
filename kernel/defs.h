@@ -56,6 +56,13 @@ int             writei(struct inode*, int, uint64, uint, uint);
 void            itrunc(struct inode*);
 void            ireclaim(int);
 
+// trace.c
+void            traceinit(void);
+void            record(int, int);
+void            traceexit(int);
+int             tracectl(int);
+int             traceread(uint64);
+
 // fmap.c
 uint64          fmap(int);
 int             funmap(struct proc *);

@@ -36,3 +36,6 @@
 #define SYS_shmdetach 35
 #define SYS_mapfile 36
 #define SYS_unmapfile 37
+#define SYS_tracectl 38
+#define SYS_traceread 39
+#define SYS_traceclock 40
