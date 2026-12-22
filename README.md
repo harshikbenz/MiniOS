@@ -6,6 +6,12 @@ MiniOS is a sequence of kernel experiments built on [MIT's xv6 for RISC-V](https
 
 **[First lesson](docs/phases/K00.md)** · **[Build plan](docs/ROADMAP.md)** · **[Baseline](docs/baseline.md)** · **[CI runs](https://github.com/harshikbenz/MiniOS/actions)**
 
+## Start with the final experiment
+
+Build the guest, boot with `make CPUS=1 qemu` and run `osdemo`. A child writes 9 to two locations that both started at 7. The parent sees **7 in private memory and 9 in shared memory**. The demo repeats under the baseline, priority, feedback and lottery schedulers, checking free-page recovery every time. See [the experiment and bug investigation](docs/phases/K15.md).
+
+**Image compatibility.** K13 changes the on-disk format. Preserve any files you need from older guest images before rebuilding. Building the filesystem replaces the local `fs.img`. The automated tests use temporary copies.
+
 ## Project map
 
 | Phases | Experiments | Status |
@@ -23,7 +29,9 @@ MiniOS is a sequence of kernel experiments built on [MIT's xv6 for RISC-V](https
 | [K10](docs/phases/K10.md) | Sleeping semaphore with bounded permits | Implemented |
 | [K11](docs/phases/K11.md) | A shared page inherited across fork | Implemented |
 | [K12](docs/phases/K12.md) | Demand-loaded read-only file region | Implemented |
-| K13–K15 | Filesystem expansion, tracing and an integrated kernel study | Planned |
+| [K13](docs/phases/K13.md) | Double-indirect addressing and reboot verification | Implemented |
+| [K14](docs/phases/K14.md) | Bounded per-CPU event tracing | Implemented |
+| [K15](docs/phases/K15.md) | Compare private and shared writes under four schedulers | Implemented |
 
 **CPU scheduling lives here.** In [PulseIPC](https://github.com/harshikbenz/PulseIPC), a worker chooses which queued task to run. In MiniOS the kernel chooses which runnable process gets a CPU. The starting policy is xv6's existing scan of the process table.
 
@@ -45,6 +53,8 @@ At the guest prompt use `pagestat` to check free pages, `lazytest` to trace firs
 
 Run `semtest`, `shmtest` and `maptest` to try blocking, explicit sharing and file-backed faults. The file test deliberately tries a write and a read after unmapping in separate children. Both user faults are expected. For the host-only replacement experiment, run `python3 -B tools/pager/test_pager.py`.
 
+Run `traceview` to see event counts and overflow. Run `regiontest` to check mapping boundaries. From the host, `python3 -B tools/storage.py` checks a large file across boots and compares the allocation bitmap after deletion.
+
 ## Run it
 
 You can read the serial output in [GitHub Actions](https://github.com/harshikbenz/MiniOS/actions) without installing a cross-compiler. For a local run, use Git, Make, a native C compiler, Perl, Python 3, bc, RISC-V GCC and binutils, and QEMU with the RISC-V system emulator. CI uses Ubuntu 26.04. On that system install the tools with
@@ -65,7 +75,7 @@ python3 tools/guest.py --full
 python3 tools/guest.py --cpus 3
 ```
 
-The [test driver](tools/guest.py) runs against a temporary disk. For an interactive shell, run `make CPUS=1 qemu` on your host. At the xv6 prompt enter `echo ready`, `ls` or `usertests`. Leave interactive QEMU with Ctrl+A followed by X. The interactive guest uses the working disk image. Running `make clean` removes that image and any files you created inside it.
+The [test driver](tools/guest.py) uses a temporary disk. The full run includes the 75 xv6 tests, the replacement simulator checks and the storage reboot test. K13 adapts the writebig workload to the teaching disk by testing 524 blocks across both indexing boundaries. For an interactive shell, run `make CPUS=1 qemu` on your host. At the xv6 prompt enter `echo ready`, `ls` or `usertests`. Leave interactive QEMU with Ctrl+A followed by X. The interactive guest uses the working disk image. Running `make clean` removes that image and any files you created inside it.
 
 ## Read the changes
 

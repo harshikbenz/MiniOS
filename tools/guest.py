@@ -8,6 +8,7 @@ import selectors
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -56,7 +57,7 @@ class Guest:
         self.proc.stdin.write(command.encode("ascii") + b"\n")
         self.proc.stdin.flush()
         self.wait_for(expected, seconds)
-        self.wait_for(rb"^\$ ", 15)
+        self.wait_for(rb"^\$ ", seconds)
 
     def close(self):
         if self.proc.poll() is None:
@@ -91,9 +92,7 @@ def main():
             guest.command("pstattest", rb"^pstattest: PASS$")
             if args.cpus == 1:
                 guest.command("schedtest", rb"^schedtest: PASS$", 20)
-            if args.cpus == 1:
                 guest.command("mlfqtest", rb"^mlfqtest: PASS$", 35)
-            if args.cpus == 1:
                 guest.command("lotterytest", rb"^lotterytest: PASS$", 40)
             guest.command("pagestat", rb"^pagestat: PASS$", 20)
             guest.command("lazytest", rb"^lazytest: PASS$", 20)
@@ -102,10 +101,20 @@ def main():
             guest.command("shmtest", rb"^shmtest: PASS$", 20)
             guest.command("maptest", rb"^maptest: PASS$", 20)
             guest.command("traceview", rb"^traceview: PASS$", 20)
+            guest.command("regiontest", rb"^regiontest: PASS$", 90)
+            guest.proc.stdin.write(b"osdemo\n")
+            guest.proc.stdin.flush()
+            for mode in range(4 if args.cpus == 1 else 1):
+                guest.wait_for(fr"^policy={mode} private=7 shared=9 free=(\d+)/\1$".encode(), 20)
+            guest.wait_for(rb"^osdemo: PASS$", 15)
+            guest.wait_for(rb"^\$ ", 15)
             if args.full:
                 guest.command("usertests", rb"^ALL TESTS PASSED$", 720)
         finally:
             guest.close()
+    if args.full:
+        for script in ["tools/pager/test_pager.py", "tools/storage.py"]:
+            subprocess.run([sys.executable, "-B", script], cwd=ROOT, check=True)
     print(f"\nPASS MiniOS guest, CPUS={args.cpus}, full={args.full}")
 
 

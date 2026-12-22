@@ -114,6 +114,7 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct file *mapping;        // One private read-only file region.
   uint maplen;
+  int shared;                  // Distinguish SHMVA from an ordinary heap leaf.
   struct ksem *sem;            // One inherited semaphore per process.
   struct inode *cwd;           // Current directory
 };

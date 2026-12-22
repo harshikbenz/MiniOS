@@ -169,6 +169,7 @@ freeproc(struct proc *p)
     proc_freepagetable(p->pagetable, p->sz);
   p->pagetable = 0;
   p->sz = 0;
+  p->shared = 0;
   p->pid = 0;
   p->name[0] = 0;
   p->chan = 0;
@@ -217,8 +218,10 @@ void
 proc_freepagetable(pagetable_t pagetable, uint64 sz)
 {
   uvmunmap(pagetable, TRAMPOLINE, 1, 0);
-  uvmunmap(pagetable, MAPBASE, MAP_PAGES, 1);
-  uvmunmap(pagetable, SHMVA, 1, 1);
+  if (sz <= MAPBASE)
+    uvmunmap(pagetable, MAPBASE, MAP_PAGES, 1);
+  if (sz <= SHMVA)
+    uvmunmap(pagetable, SHMVA, 1, 1);
   uvmunmap(pagetable, TRAPFRAME, 1, 0);
   uvmfree(pagetable, sz);
 }
@@ -239,6 +242,15 @@ userinit(void)
   release(&p->lock);
 }
 
+// Optional regions constrain the heap only while attached.
+uint64
+heaplimit(struct proc *p)
+{
+  if (p->mapping)
+    return MAPBASE;
+  return p->shared ? SHMVA : TRAPFRAME;
+}
+
 // Grow or shrink user memory by n bytes.
 // Return 0 on success, -1 on failure.
 int
@@ -249,7 +261,7 @@ growproc(int n)
 
   sz = p->sz;
   if (n > 0) {
-    if (sz + n > HEAPLIMIT) {
+    if (sz + n > heaplimit(p)) {
       return -1;
     }
     if ((sz = uvmalloc(p->pagetable, sz, sz + n, PTE_W)) == 0) {
@@ -284,8 +296,8 @@ kfork(void)
   }
   np->sz = p->sz;
 
-  uint64 shared = walkaddr(p->pagetable, SHMVA);
-  if (shared) {
+  if (p->shared) {
+    uint64 shared = walkaddr(p->pagetable, SHMVA);
     if (mappages(np->pagetable, SHMVA, PGSIZE, shared,
                  PTE_U | PTE_R | PTE_W) < 0) {
       freeproc(np);
@@ -293,6 +305,7 @@ kfork(void)
       return -1;
     }
     kaddref((void *)shared);
+    np->shared = 1;
   }
 
   if (fmapfork(p, np) < 0) {
@@ -368,7 +381,8 @@ kexit(int status)
   }
   pop_off();
 
-  uvmunmap(p->pagetable, SHMVA, 1, 1);
+  if (p->shared)
+    uvmunmap(p->pagetable, SHMVA, 1, 1);
   funmap(p);
   traceexit(p->pid);
   semdrop(p, 0);

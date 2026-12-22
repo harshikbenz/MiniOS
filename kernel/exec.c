@@ -66,7 +66,7 @@ kexec(char *path, char **argv)
       goto bad;
     if (ph.vaddr + ph.memsz < ph.vaddr)
       goto bad;
-    if (ph.vaddr + ph.memsz > HEAPLIMIT - (USERSTACK + 1) * PGSIZE)
+    if (ph.vaddr + ph.memsz > TRAPFRAME - (USERSTACK + 1) * PGSIZE)
       goto bad;
     if (ph.vaddr % PGSIZE != 0)
       goto bad;
@@ -135,6 +135,7 @@ kexec(char *path, char **argv)
 
   // Commit to the user image.
   funmap(p);
+  p->shared = 0;
   traceexit(p->pid);
   semdrop(p, 0);
   oldpagetable = p->pagetable;

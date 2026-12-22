@@ -108,6 +108,7 @@ void            schedtick(void);
 int             setpolicy(int, int);
 int             kfork(void);
 int             kgetpstat(uint64, int);
+uint64          heaplimit(struct proc *);
 int             growproc(int);
 void            proc_mapstacks(pagetable_t);
 pagetable_t     proc_pagetable(struct proc *);

@@ -15,7 +15,7 @@ uint64
 fmap(int fd)
 {
   struct proc *p = myproc();
-  if (p->mapping || fd < 0 || fd >= NOFILE)
+  if (p->mapping || p->sz > MAPBASE || fd < 0 || fd >= NOFILE)
     return 0;
   struct file *f = p->ofile[fd];
   if (!f || f->type != FD_INODE || !f->readable)

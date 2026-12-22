@@ -1,5 +1,7 @@
 # MiniOS build plan
 
+All sixteen lessons are linked in the [phase index](../README.md#project-map). The [final experiment](phases/K15.md) ties together the scheduler and memory results.
+
 Follow [the repository overview](../README.md) for current implementation status and [the baseline record](baseline.md) for the pinned kernel.
 
 Extend MIT’s xv6 teaching kernel. Show how it chooses the next process, manages a physical page and decides whether two processes can see each other’s writes.

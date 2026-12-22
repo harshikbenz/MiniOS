@@ -149,6 +149,8 @@ UPROGS=\
 	$U/_maptest\
 	$U/_bigtest\
 	$U/_traceview\
+	$U/_osdemo\
+	$U/_regiontest\
 	$U/_echo\
 	$U/_forktest\
 	$U/_grep\
