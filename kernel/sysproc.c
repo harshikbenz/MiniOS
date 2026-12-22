@@ -33,6 +33,16 @@ sys_getdispatches(void)
 }
 
 uint64
+sys_getpstat(void)
+{
+  uint64 dst;
+  int capacity;
+  argaddr(0, &dst);
+  argint(1, &capacity);
+  return kgetpstat(dst, capacity);
+}
+
+uint64
 sys_fork(void)
 {
   return kfork();

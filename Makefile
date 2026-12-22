@@ -133,6 +133,8 @@ mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h
 UPROGS=\
 	$U/_cat\
 	$U/_dispatchtest\
+	$U/_pstat\
+	$U/_pstattest\
 	$U/_echo\
 	$U/_forktest\
 	$U/_grep\

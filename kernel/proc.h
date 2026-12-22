@@ -1,3 +1,5 @@
+#include "pstat.h"
+
 // Saved registers for kernel context switches.
 struct context {
   uint64 ra;
@@ -76,8 +78,6 @@ struct trapframe {
   /* 280 */ uint64 t6;
 };
 
-enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
-
 // Per-process state
 struct proc {
   struct spinlock lock;
@@ -89,6 +89,7 @@ struct proc {
   int xstate;           // Exit status to be returned to parent's wait
   int pid;              // Process ID
   uint64 dispatches;    // Times selected by scheduler(), protected by p->lock
+  char name[16];        // Program name, also read by getpstat
 
   // wait_lock must be held when using this:
   struct proc *parent; // Parent process
@@ -101,5 +102,4 @@ struct proc {
   struct context context;      // swtch() here to run process
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
-  char name[16];               // Process name (debugging)
 };

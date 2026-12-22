@@ -34,7 +34,8 @@ class Guest:
             selector.register(self.proc.stdout, selectors.EVENT_READ)
             while True:
                 if any(marker in self.buffer for marker in
-                       (b"panic:", b"SOME TESTS FAILED", b"FAILED -- lost", b"dispatchtest: FAILED")):
+                       (b"panic:", b"SOME TESTS FAILED", b"FAILED -- lost", b"dispatchtest: FAILED",
+                        b"pstattest: FAILED", b"pstat: snapshot failed")):
                     raise RuntimeError("kernel panic or guest test failure")
                 match = re.search(pattern, self.buffer, re.MULTILINE)
                 if match:
@@ -84,6 +85,8 @@ def main():
             guest.command("echo ready", rb"^ready$")
             guest.command("ls", rb"^usertests +[0-9]+ ")
             guest.command("dispatchtest", rb"^dispatchtest: PASS$")
+            guest.command("pstat", rb"^[0-9]+[ \t]+RUNNING[ \t]+[1-9][0-9]*[ \t]+pstat$")
+            guest.command("pstattest", rb"^pstattest: PASS$")
             if args.full:
                 guest.command("usertests", rb"^ALL TESTS PASSED$", 720)
         finally:

@@ -672,6 +672,46 @@ either_copyin(void *dst, int user_src, uint64 src, uint64 len)
   }
 }
 
+// Sample each visible slot independently. Never hold a process lock
+// across copyout, which may need to fault in a lazy user page.
+int
+kgetpstat(uint64 dst, int capacity)
+{
+  struct proc *caller = myproc();
+  int n = 0;
+
+  if (capacity < 0 || capacity > NPROC)
+    return -1;
+  if (capacity == 0)
+    return 0;
+  if (dst == 0 || dst >= caller->sz ||
+      capacity * sizeof(struct pstat) > caller->sz - dst)
+    return -1;
+
+  for (struct proc *p = proc; p < &proc[NPROC] && n < capacity; p++) {
+    struct pstat row;
+    acquire(&p->lock);
+    if (p->state == UNUSED || p->state == USED) {
+      release(&p->lock);
+      continue;
+    }
+    // Clear padding and the tail after the terminating NUL.
+    memset(&row, 0, sizeof(row));
+    row.pid = p->pid;
+    row.state = p->state;
+    row.dispatches = p->dispatches;
+    safestrcpy(row.name, p->name, sizeof(row.name));
+    release(&p->lock);
+
+    if (copyout(caller->pagetable, caller->sz, dst, (char *)&row,
+                sizeof(row)) < 0)
+      return -1;
+    dst += sizeof(row);
+    n++;
+  }
+  return n;
+}
+
 // Print a process listing to console.  For debugging.
 // Runs when user types ^P on console.
 // No lock to avoid wedging a stuck machine further.
