@@ -4,7 +4,7 @@
 
 MiniOS is a sequence of kernel experiments built on [MIT's xv6 for RISC-V](https://github.com/mit-pdos/xv6-riscv). Start by following a boot from the first stack in assembly to the shell. Then look inside the scheduler, page allocator, synchronization primitives and filesystem.
 
-**[First lesson](docs/phases/K00.md)** · **[Build plan](docs/ROADMAP.md)** · **[Baseline](docs/baseline.md)** · **[CI runs](https://github.com/harshikbenz/MiniOS/actions)**
+**[First lesson](docs/phases/K00.md)** · **[Build plan](docs/ROADMAP.md)** · **[Baseline](docs/baseline.md)** · **[Verified results](docs/results/K15.md)** · **[CI runs](https://github.com/harshikbenz/MiniOS/actions)**
 
 ## Start with the final experiment
 
@@ -37,7 +37,7 @@ Build the guest, boot with `make CPUS=1 qemu` and run `osdemo`. A child writes 9
 
 ## First kernel extension
 
-Run `dispatchtest` inside the guest. The parent checks its dispatch count before and after sleeping, then starts and reaps three children. Each child has an independent counter. The [K01 walkthrough](docs/phases/K01.md) follows the value from the scheduler to a user program. The scheduler policy remains unchanged. [Verification on one and three virtual CPUs](https://github.com/harshikbenz/MiniOS/actions/runs/51071826767) passed, including the full single-CPU xv6 regression suite.
+Run `dispatchtest` inside the guest. The parent checks its dispatch count before and after sleeping, then starts and reaps three children. Each child has an independent counter. The [K01 walkthrough](docs/phases/K01.md) follows the value from the scheduler to a user program. K01 adds instrumentation to the original scheduling policy. [Verification on one and three virtual CPUs](https://github.com/harshikbenz/MiniOS/actions/runs/51071826767) passed, including the full single-CPU xv6 regression suite.
 
 ## Inspect processes
 
